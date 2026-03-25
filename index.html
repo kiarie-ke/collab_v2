@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>John Wick | Git Project</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Share+Tech+Mono&family=Raleway:wght@300;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --gold: #c9a84c;
+      --gold-dim: #7a5f23;
+      --black: #0a0a0a;
+      --dark: #111;
+      --mid: #1c1c1c;
+      --text: #d4c8a8;
+      --muted: #5a5040;
+      --red: #b03030;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--black);
+      color: var(--text);
+      font-family: 'Raleway', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    /* Grain overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 100;
+      opacity: 0.35;
+    }
+
+    /* Vignette */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.85) 100%);
+      pointer-events: none;
+      z-index: 99;
+    }
+
+    .container {
+      width: min(700px, 92vw);
+      padding: 3rem 0;
+      animation: fadeUp 1s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+      position: relative;
+    }
+
+    .header::after {
+      content: '';
+      display: block;
+      width: 60px;
+      height: 2px;
+      background: var(--gold);
+      margin: 1.2rem auto 0;
+    }
+
+    .title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3.5rem, 10vw, 6rem);
+      letter-spacing: 0.1em;
+      line-height: 1;
+      color: #fff;
+      text-shadow: 0 0 40px rgba(201,168,76,0.25);
+    }
+
+    .title span {
+      color: var(--gold);
+    }
+
+    .subtitle {
+      font-size: 0.75rem;
+      font-weight: 300;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 0.4rem;
+    }
+
+    /* Code card */
+    .code-card {
+      background: var(--mid);
+      border: 1px solid #2a2518;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.7), 0 0 0 1px rgba(201,168,76,0.06);
+    }
+
+    .code-topbar {
+      background: #161510;
+      padding: 0.65rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 1px solid #2a2518;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+    .dot-red   { background: #c0392b; }
+    .dot-yellow{ background: #d4a017; }
+    .dot-green { background: #27ae60; }
+
+    .filename {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-left: auto;
+      letter-spacing: 0.05em;
+    }
+
+    .code-body {
+      padding: 1.6rem 1.8rem;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.92rem;
+      line-height: 1.9;
+    }
+
+    .line {
+      display: flex;
+      gap: 1.5rem;
+      opacity: 0;
+      transform: translateX(-8px);
+      animation: lineIn 0.4s ease forwards;
+    }
+
+    .line:nth-child(1) { animation-delay: 0.6s; }
+    .line:nth-child(2) { animation-delay: 0.75s; }
+    .line:nth-child(3) { animation-delay: 0.9s; }
+    .line:nth-child(4) { animation-delay: 1.05s; }
+    .line:nth-child(5) { animation-delay: 1.2s; }
+
+    @keyframes lineIn {
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .ln {
+      color: var(--muted);
+      user-select: none;
+      min-width: 1.5ch;
+      text-align: right;
+    }
+
+    .code-string  { color: #e8b97e; }
+    .code-keyword { color: #c9a84c; }
+    .code-builtin { color: #88c0a8; }
+    .code-var     { color: #d4c8a8; }
+    .code-cmp     { color: var(--red); }
+    .code-comment { color: var(--muted); font-style: italic; }
+
+    /* Output box */
+    .output-card {
+      margin-top: 1.2rem;
+      background: #0e0e0e;
+      border: 1px solid #1e1e14;
+      border-radius: 6px;
+      overflow: hidden;
+      opacity: 0;
+      animation: fadeUp 0.5s ease 1.6s both;
+    }
+
+    .output-topbar {
+      background: #0a0a08;
+      padding: 0.5rem 1rem;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      color: var(--gold-dim);
+      text-transform: uppercase;
+      border-bottom: 1px solid #1e1e14;
+    }
+
+    .output-body {
+      padding: 1rem 1.8rem;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.88rem;
+    }
+
+    .output-line {
+      color: #8fbc8f;
+      line-height: 1.8;
+    }
+
+    .output-line::before {
+      content: '$ ';
+      color: var(--gold-dim);
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 2.2rem;
+      text-align: center;
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--muted);
+      opacity: 0;
+      animation: fadeUp 0.5s ease 2s both;
+    }
+
+    .footer span {
+      color: var(--gold-dim);
+    }
+
+    /* Git badge */
+    .git-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: #161510;
+      border: 1px solid #2a2518;
+      padding: 0.3rem 0.8rem;
+      border-radius: 3px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--gold-dim);
+      margin-top: 1rem;
+      letter-spacing: 0.05em;
+    }
+
+    .git-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.3; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <div class="header">
+      <div class="title">JOHN <span>WICK</span></div>
+      <div class="subtitle">Python · Conditionals · Git</div>
+    </div>
+
+    <div class="code-card">
+      <div class="code-topbar">
+        <div class="dot dot-red"></div>
+        <div class="dot dot-yellow"></div>
+        <div class="dot dot-green"></div>
+        <div class="filename">john_wick.py</div>
+      </div>
+      <div class="code-body">
+        <div class="line">
+          <span class="ln">1</span>
+          <span><span class="code-var">name</span> <span class="code-cmp">=</span> <span class="code-string">"John Wick"</span></span>
+        </div>
+        <div class="line">
+          <span class="ln">2</span>
+          <span>&nbsp;</span>
+        </div>
+        <div class="line">
+          <span class="ln">3</span>
+          <span><span class="code-keyword">if</span> <span class="code-var">name</span> <span class="code-cmp">==</span> <span class="code-string">"John Wick"</span><span class="code-cmp">:</span></span>
+        </div>
+        <div class="line">
+          <span class="ln">4</span>
+          <span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-builtin">print</span>(<span class="code-string">"Do not touch his dog"</span>)</span>
+        </div>
+        <div class="line">
+          <span class="ln">5</span>
+          <span><span class="code-builtin">print</span>(<span class="code-string">"We are learning Git"</span>)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="output-card">
+      <div class="output-topbar">Output</div>
+      <div class="output-body">
+        <div class="output-line">Do not touch his dog</div>
+        <div class="output-line">We are learning Git</div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div><span>Kiashtech</span> &mdash; Learning Python &amp; Git</div>
+      <div class="git-badge">
+        <div class="git-dot"></div>
+        git · main branch
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>
