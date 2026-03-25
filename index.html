@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Simple Frontend</title>
+    <style>
+      body {font-family: Arial, sans-serif; background:#f5f7fb; margin:0; padding:20px;}
+      h1 {color:#2b4865;}
+      .card {background:white; border-radius:10px; padding:20px; box-shadow:0 2px 12px rgba(0,0,0,0.08); max-width:480px; margin:20px auto;}
+      .button {display:inline-block; padding:10px 16px; border:none; border-radius:6px; color:white; background:#0a6cff; cursor:pointer; box-shadow:0 3px 8px rgba(10,110,255,0.35);}
+      .button:hover {background:#0057d6;}
+      p {color:#3e4f65;}
+      input {width:100%; padding:10px; border:1px solid #c7d0df; border-radius:6px; margin-bottom:12px;}
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>Simple Frontend</h1>
+      <p>Type a name and click the button to show a message.</p>
+
+      <input id="nameInput" type="text" placeholder="Enter your name" />
+      <button class="button" id="greetBtn">Greet me</button>
+
+      <p id="result" style="margin-top:16px; font-weight:600;"></p>
+
+      <hr />
+      <p>This page is static and works with <code>python -m http.server</code>.</p>
+      <p>If you want backend integration, add an endpoint in <code>main.py</code>.</p>
+    </div>
+
+    <script>
+      const input = document.getElementById('nameInput');
+      const result = document.getElementById('result');
+      const btn = document.getElementById('greetBtn');
+
+      btn.addEventListener('click', () => {
+        const name = input.value.trim() || 'Friend';
+        const welcome = `Hello, ${name}! Welcome to your simple frontend.`;
+        result.textContent = welcome;
+      });
+
+      input.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          btn.click();
+        }
+      });
+    </script>
+  </body>
+</html>
